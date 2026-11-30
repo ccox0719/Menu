@@ -1,6 +1,6 @@
 import { getTonightsDinner } from "./ha-tonights-dinner.mjs";
 
-export const config = { schedule: "* * * * *" };
+export const config = { schedule: "0 22 * * *" };
 
 export default async () => {
   const webhookUrl = process.env.HA_MEAL_WEBHOOK_URL;
