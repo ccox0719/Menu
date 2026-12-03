@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarDays, Leaf, LoaderCircle, ShoppingBasket, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, LoaderCircle, ShoppingBasket, Users } from 'lucide-react';
 import { db } from '../db';
 import MealArt from './MealArt';
 
@@ -25,7 +25,6 @@ export default function Welcome({ onDemo, setError }) {
   return (
     <div className="welcome-layout">
       <section className="welcome-copy">
-        <span className="eyebrow">GOOD FOOD. LESS FUSS.</span>
         <h1>
           A simpler week
           <br />
@@ -37,15 +36,15 @@ export default function Welcome({ onDemo, setError }) {
         </p>
         <div className="welcome-features">
           <span>
-            <CalendarDays size={20} />
+            <CalendarDays size={18} />
             Plan a week in a few decisions
           </span>
           <span>
-            <ShoppingBasket size={20} />
+            <ShoppingBasket size={18} />
             Let the groceries come together
           </span>
           <span>
-            <Users size={20} />
+            <Users size={18} />
             Shop from one live, shared list
           </span>
         </div>
@@ -56,13 +55,6 @@ export default function Welcome({ onDemo, setError }) {
       <section className="sign-in-card">
         <div className="welcome-illustration">
           <MealArt meal={{ category: 'Asian' }} large />
-          <div className="illustration-leaf">
-            <Leaf size={35} />
-          </div>
-          <span className="illustration-note">
-            a little less effort.
-            <br />a little more together.
-          </span>
         </div>
         <h2>Welcome to your table.</h2>
         <p>Sign in with your existing household account.</p>
@@ -100,9 +92,7 @@ export default function Welcome({ onDemo, setError }) {
             )}
           </button>
         </form>
-        <small className="auth-note" style={{ marginTop: 20 }}>
-          Private to your household. Your 90 meals are waiting.
-        </small>
+        <small className="auth-note">Private to your household. Your 90 meals are waiting.</small>
       </section>
     </div>
   );

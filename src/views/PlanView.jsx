@@ -1,17 +1,5 @@
 import React from 'react';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Ellipsis,
-  Leaf,
-  Plus,
-  RotateCcw,
-  ShoppingBasket,
-  Shuffle,
-  Sparkles,
-  Users,
-  Utensils,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpRight, Ellipsis, Plus, RotateCcw, ShoppingBasket, Shuffle, Sparkles, Users, Utensils } from 'lucide-react';
 import { dateKey } from '../logic.mjs';
 import { GROUP_SIZES, firstOpenNight, flexibleName, fmt, rowKey, title, weekDays } from '../format';
 import MealArt from '../components/MealArt';
@@ -46,12 +34,11 @@ export default function PlanView({
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">A LITTLE PLAN. A BETTER WEEK.</div>
           <h1>What’s on the menu?</h1>
           <p>Good meals, fewer decisions. Let’s get your week sorted.</p>
         </div>
         <button className="button primary" disabled={busy || weekPlan.length === 7 || !canWrite} onClick={on.fillWeek}>
-          <Sparkles size={17} />
+          <Sparkles size={16} />
           Plan my open nights
         </button>
       </div>
@@ -60,8 +47,10 @@ export default function PlanView({
         <section>
           <WeekNav week={week} setWeek={setWeek} />
           <div className="week-caption">
-            <span>
-              <span className="tiny-dot" />
+            <span className="week-progress">
+              <span className="meter" aria-hidden="true">
+                <span style={{ width: `${(weekPlan.length / 7) * 100}%` }} />
+              </span>
               {weekPlan.length} of 7 nights planned
             </span>
             <label>
@@ -84,13 +73,13 @@ export default function PlanView({
               const openDetail = () => setModal({ type: 'planDetail', plan: p, meal: m });
               return (
                 <article
-                  className={`day-card ${p ? 'filled' : 'empty'} ${isToday ? 'today' : ''} ${p?.status === 'skipped' ? 'skipped' : ''}`}
+                  className={`day-card ${p ? 'filled' : 'empty'} ${isToday ? 'today' : ''} ${p && p.status !== 'planned' ? p.status : ''}`}
                   key={day}
                 >
                   <div className="date-block">
                     <span>{fmt(day, { weekday: 'short' })}</span>
                     <strong>{fmt(day, { day: 'numeric' })}</strong>
-                    {isToday && <small>TODAY</small>}
+                    {isToday && <small>Today</small>}
                   </div>
                   {p ? (
                     <>
@@ -98,7 +87,7 @@ export default function PlanView({
                         {m ? (
                           <MealArt meal={m} />
                         ) : (
-                          <div className="flexible-icon">{p.kind === 'leftovers' ? <RotateCcw /> : <Utensils />}</div>
+                          <div className="flexible-icon">{p.kind === 'leftovers' ? <RotateCcw size={20} /> : <Utensils size={20} />}</div>
                         )}
                         <span>
                           <strong>{m?.name || flexibleName(p)}</strong>
@@ -112,17 +101,17 @@ export default function PlanView({
                           disabled={busy}
                           onClick={() => on.swap(day, p)}
                         >
-                          <Shuffle size={18} />
+                          <Shuffle size={17} />
                         </button>
                       )}
                       <button className="icon-btn more" aria-label={`Options for ${weekday}`} onClick={openDetail}>
-                        <Ellipsis size={20} />
+                        <Ellipsis size={18} />
                       </button>
                     </>
                   ) : (
                     <button className="add-night" onClick={() => setModal({ type: 'pick', day })}>
                       <span className="add-circle">
-                        <Plus size={19} />
+                        <Plus size={16} />
                       </span>
                       Choose a meal<span className="night-hint">or keep it easy</span>
                     </button>
@@ -131,27 +120,21 @@ export default function PlanView({
               );
             })}
           </div>
-          <div className="plan-foot">
-            <Leaf size={17} />
-            <span>Your grocery list updates as you plan. Staples stay off the list.</span>
-          </div>
         </section>
 
         <aside className="plan-aside">
           <div className="grocery-preview">
-            <div className="preview-icon">
-              <ShoppingBasket size={25} />
+            <div className="preview-head">
+              <span className="preview-icon">
+                <ShoppingBasket size={18} />
+              </span>
+              <h2>From plan to pantry</h2>
+              {groceries.length > 0 && <span className="count-badge">{groceries.length}</span>}
             </div>
-            <span className="eyebrow">ALREADY TAKEN CARE OF</span>
-            <h2>From plan to pantry.</h2>
             <p>
-              {groceries.length ? (
-                <>
-                  Your meals have built a list of <strong>{groceries.length} grocery needs.</strong> Add your usuals and you’re ready to go.
-                </>
-              ) : (
-                <>Choose your first meal and your grocery list will start building itself.</>
-              )}
+              {groceries.length
+                ? 'Your list updates as you plan. Staples stay off it.'
+                : 'Choose your first meal and your grocery list will start building itself.'}
             </p>
             {groceries.length > 0 && (
               <div className="preview-items">
@@ -164,13 +147,9 @@ export default function PlanView({
                 {groceries.length > 3 && <small>+ {groceries.length - 3} more on your list</small>}
               </div>
             )}
-            <button className="button primary full" onClick={() => go('shop')}>
-              Open shopping list <ArrowRight size={17} />
+            <button className="button secondary full" onClick={() => go('shop')}>
+              Open shopping list <ArrowRight size={16} />
             </button>
-            <small className="preview-meta">
-              <Users size={14} />
-              One list. Both of you.
-            </small>
           </div>
 
           <div className="suggestions-head">
@@ -192,17 +171,9 @@ export default function PlanView({
                   <strong>{meal.name}</strong>
                   <small>{reason}</small>
                 </span>
-                <Plus size={17} />
+                <Plus size={16} />
               </button>
             ))}
-          </div>
-          <div className="gentle-note">
-            <Leaf size={18} />
-            <p>
-              Leave a night for leftovers.
-              <br />
-              Future you will thank you.
-            </p>
           </div>
         </aside>
       </div>

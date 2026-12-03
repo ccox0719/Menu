@@ -42,7 +42,7 @@ export default function Modal({ title, onClose, children, error }) {
         <div className="modal-header">
           <h2 id="modal-title">{title}</h2>
           <button className="icon-btn" aria-label="Close dialog" onClick={onClose}>
-            <X size={22} />
+            <X size={20} />
           </button>
         </div>
         <div className="modal-body">

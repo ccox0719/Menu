@@ -20,19 +20,18 @@ export default function MealsView({ data, group, setGroup, busy, setModal, on })
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">THE MEALS THAT FEEL LIKE HOME</div>
           <h1>Your family favorites.</h1>
           <p>{library.length} meals to come back to. A good week starts here.</p>
         </div>
         <button className="button primary" onClick={() => setModal({ type: 'meal' })}>
-          <Plus size={17} />
+          <Plus size={16} />
           Add a meal
         </button>
       </div>
 
       <div className="library-tools">
         <div className="search-box">
-          <Search size={19} />
+          <Search size={18} />
           <input aria-label="Search meals" placeholder="Find a favorite…" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <select className="group-select" aria-label="Filter meals by group size" value={group} onChange={(e) => setGroup(e.target.value)}>
@@ -45,7 +44,8 @@ export default function MealsView({ data, group, setGroup, busy, setModal, on })
       <div className="filter-pills">
         {['All', 'Favorites', 'Shortlist', ...categories].map((f) => (
           <button className={filter === f ? 'selected' : ''} onClick={() => setFilter(f)} key={f}>
-            {f === 'Favorites' && <Heart size={14} />} {f}
+            {f === 'Favorites' && <Heart size={14} />}
+            {f}
           </button>
         ))}
       </div>
@@ -64,7 +64,7 @@ export default function MealsView({ data, group, setGroup, busy, setModal, on })
                   <div className="meal-rating">
                     <Star size={13} fill="currentColor" />
                     {m.rating}
-                    <span>· {m.group_size}</span>
+                    <span>{m.group_size}</span>
                   </div>
                   <small className="meal-history">
                     <Clock size={13} />
@@ -83,12 +83,12 @@ export default function MealsView({ data, group, setGroup, busy, setModal, on })
                 aria-label={`${m.favorite ? 'Unfavorite' : 'Favorite'} ${m.name}`}
                 onClick={() => on.toggleFavorite(m)}
               >
-                <Heart size={18} fill={m.favorite ? 'currentColor' : 'none'} />
+                <Heart size={17} fill={m.favorite ? 'currentColor' : 'none'} />
               </button>
               <div className="meal-card-bottom">
                 <span>{links.filter((l) => !staple.has(l.item_id)).length} grocery needs</span>
                 <button className="text-button" onClick={() => setModal({ type: 'pickDay', meal: m })}>
-                  Add to week <Plus size={15} />
+                  <Plus size={15} /> Add to week
                 </button>
               </div>
             </article>
@@ -97,8 +97,10 @@ export default function MealsView({ data, group, setGroup, busy, setModal, on })
       </div>
       {!meals.length && (
         <div className="empty-state">
-          <Search size={30} />
-          <h2>No meals found.</h2>
+          <div className="empty-symbol">
+            <Search size={24} />
+          </div>
+          <h2>No meals found</h2>
           <p>Try a different search or filter.</p>
           <button
             className="button secondary"

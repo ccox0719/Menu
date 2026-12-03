@@ -6,7 +6,6 @@ import {
   CheckCheck,
   ChevronRight,
   Ellipsis,
-  Leaf,
   Plus,
   Search,
   ShoppingBasket,
@@ -24,7 +23,9 @@ function GroceryRow({ g, onCheck, onDetails }) {
     <div className={`grocery-row ${g.checked ? 'is-checked' : ''}`}>
       {/* Never disabled: check-offs save instantly and sync in the background. */}
       <button className="check-item" aria-label={`${g.checked ? 'Uncheck' : 'Check off'} ${g.name}`} onClick={onCheck}>
-        <span className="checkbox">{g.checked && <Check size={18} />}</span>
+        <span className="checkbox">
+          <Check size={16} strokeWidth={3} />
+        </span>
         <span className="grocery-name">
           <strong>{title(g.name)}</strong>
           {label && <small>{label}</small>}
@@ -32,7 +33,7 @@ function GroceryRow({ g, onCheck, onDetails }) {
       </button>
       <button className="grocery-details" aria-label={`Details for ${g.name}`} onClick={onDetails}>
         {!g.checked && <span>{source}</span>}
-        <Ellipsis size={20} />
+        <Ellipsis size={18} />
       </button>
     </div>
   );
@@ -49,15 +50,14 @@ export default function ShopView({ data, week, setWeek, groceries, lists, planne
     <>
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ONE LIST. BOTH OF YOU.</div>
           <h1>{shopping ? 'Shopping list.' : 'Ready when you are.'}</h1>
           <p>
             {toBuy.length} {toBuy.length === 1 ? 'item' : 'items'} to pick up · {completed.length} in the basket
           </p>
         </div>
         <button className={`button ${shopping ? 'secondary' : 'primary'}`} onClick={() => setShopping(!shopping)}>
-          <ShoppingBasket size={17} />
-          {shopping ? 'Exit store mode' : 'Start shopping'}
+          {shopping ? <Check size={16} /> : <ShoppingBasket size={16} />}
+          {shopping ? 'Done shopping' : 'Start shopping'}
         </button>
       </div>
       <WeekNav week={week} setWeek={setWeek} compact />
@@ -96,7 +96,7 @@ export default function ShopView({ data, week, setWeek, groceries, lists, planne
         <section className="shopping-list">
           <div className="list-toolbar">
             <h3>
-              Your grocery list <span>{toBuy.length}</span>
+              Your grocery list <span className="count-badge">{toBuy.length}</span>
             </h3>
             <button className="button secondary small" onClick={() => setModal({ type: 'addItem' })}>
               <Plus size={16} />
@@ -118,10 +118,19 @@ export default function ShopView({ data, week, setWeek, groceries, lists, planne
             )}
           </div>
 
-          {toBuy.length === 0 && !search ? (
+          {search && !toBuy.some(matches) ? (
+            <div className="empty-state compact">
+              <h2>Nothing matches “{search}”.</h2>
+              <p>It may already be in the basket, or not on this week’s list yet.</p>
+              <button className="button secondary small" onClick={() => setModal({ type: 'addItem' })}>
+                <Plus size={16} />
+                Add an item
+              </button>
+            </div>
+          ) : toBuy.length === 0 ? (
             <div className="empty-state">
               <div className="empty-symbol">
-                <CheckCheck size={32} />
+                <CheckCheck size={26} />
               </div>
               <h2>{completed.length ? 'Everything’s in the basket.' : 'A fresh list, ready to grow.'}</h2>
               <p>
@@ -155,7 +164,7 @@ export default function ShopView({ data, week, setWeek, groceries, lists, planne
             <div className="checked-section">
               <button className="checked-heading" onClick={() => setShowChecked(!showChecked)}>
                 <CheckCheck size={18} />
-                {completed.length} in the basket · {have.length} already at home{' '}
+                {completed.length} in the basket · {have.length} already at home
                 <ChevronRight className={showChecked ? 'rotated' : ''} size={17} />
               </button>
               {showChecked && (
@@ -182,12 +191,10 @@ export default function ShopView({ data, week, setWeek, groceries, lists, planne
         {!shopping && (
           <aside className="shop-aside">
             <div className="note-card">
-              <Leaf size={24} />
-              <h3>Just what you need.</h3>
+              <h3>Just what you need</h3>
               <p>Meal ingredients are combined into one list. Salt, oil, and other staples are assumed to be at home.</p>
               <p>Tap an item’s details to see which meals need it, adjust the amount, or say “already have it.”</p>
-              <span className="note-rule" />
-              <small>Things you add yourself stay here, even when dinner plans change.</small>
+              <p>Things you add yourself stay here, even when dinner plans change.</p>
             </div>
             <button className="back-to-plan" onClick={() => go('plan')}>
               <CalendarDays size={18} />

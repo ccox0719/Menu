@@ -16,7 +16,7 @@ export default function PlanDetail({ p, meal, data, busy, onPick, onEdit, onStat
         <div>
           <h3>{meal?.name || flexibleName(p)}</h3>
           <p>{meal?.category || 'Keep it easy tonight.'}</p>
-          <span className="status-pill">{title(p.status)}</span>
+          <span className={`status-pill ${p.status}`}>{title(p.status)}</span>
         </div>
       </div>
       {meal && (

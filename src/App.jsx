@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   Info,
-  Leaf,
   LoaderCircle,
   Plus,
   Settings,
@@ -94,14 +93,19 @@ export default function App() {
   });
 
   function notify(message) {
-    setToast(message);
+    setToast({ message, id: Date.now() });
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3500);
   }
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
-    const apply = () => (document.documentElement.dataset.theme = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme);
+    const apply = () => {
+      const mode = theme === 'system' ? (media.matches ? 'dark' : 'light') : theme;
+      document.documentElement.dataset.theme = mode;
+      // Keep the browser/status bar chrome in step with the page background.
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', mode === 'dark' ? '#141a16' : '#f8f7f3');
+    };
     apply();
     localStorage.setItem('ft-theme', theme);
     media.addEventListener('change', apply);
@@ -400,36 +404,35 @@ export default function App() {
             <span className="brand-mark">
               <Utensils size={22} />
             </span>
-            <span>
-              family table<span className="brand-sub">LESS PLANNING. MORE LIVING.</span>
-            </span>
+            <span>family table</span>
           </a>
-          <nav>
-            {VIEWS.map(([v, Icon, label]) => (
-              <button className={view === v ? 'active' : ''} onClick={() => go(v)} key={v}>
-                <Icon size={20} />
-                {label}
-                {v === 'shop' && active && lists.toBuy.length > 0 && <span className="nav-count">{lists.toBuy.length}</span>}
-              </button>
-            ))}
-          </nav>
+          {active && (
+            <nav aria-label="Main">
+              {VIEWS.map(([v, Icon, label]) => (
+                <button className={view === v ? 'active' : ''} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)} key={v}>
+                  <Icon size={18} />
+                  <span className="nav-label">{label}</span>
+                  {v === 'shop' && active && lists.toBuy.length > 0 && <span className="nav-count">{lists.toBuy.length}</span>}
+                </button>
+              ))}
+            </nav>
+          )}
           <div className="sidebar-bottom">
-            <div className="small-note">
-              <Leaf size={22} />
-              <p>
-                A little less “what’s for dinner?”
-                <br />A little more time together.
-              </p>
-            </div>
+            {active && (
+              <span className={`sync ${!online || queue.length ? 'offline' : ''}`} role="status" title={syncLabel}>
+                <span className="status-dot" />
+                <span className="sync-label">{syncLabel}</span>
+              </span>
+            )}
             <button className="household-button" onClick={() => setModal({ type: 'settings' })}>
               <span className="avatar">
-                <Users size={20} />
+                <Users size={18} />
               </span>
-              <span>
+              <span className="household-text">
                 {household?.name || 'Your family'}
                 <small>{demo ? 'Trying the demo' : signed ? 'Shared household' : 'Welcome to the table'}</small>
               </span>
-              <Settings size={17} />
+              <Settings size={16} />
             </button>
           </div>
         </aside>
@@ -437,10 +440,7 @@ export default function App() {
         <div className="main-wrap">
           <header className="topbar">
             <span className="mobile-brand">
-              <Utensils size={19} /> family table
-            </span>
-            <span className="breadcrumbs">
-              Your home <ChevronRight size={13} /> <strong>{VIEWS.find(([v]) => v === view)[2]}</strong>
+              <Utensils size={18} /> family table
             </span>
             <div className="top-actions">
               {active && (
@@ -450,7 +450,7 @@ export default function App() {
                 </span>
               )}
               <button className="icon-btn" aria-label="Appearance and household settings" onClick={() => setModal({ type: 'settings' })}>
-                <Settings size={19} />
+                <Settings size={20} />
               </button>
             </div>
           </header>
@@ -466,8 +466,8 @@ export default function App() {
               </div>
             )}
             {!authReady ? (
-              <div className="loading">
-                <LoaderCircle className="spin" />
+              <div className="loading" role="status">
+                <LoaderCircle className="spin" size={20} />
                 Setting the table…
               </div>
             ) : !active ? (
@@ -476,16 +476,23 @@ export default function App() {
               <>
                 {demo && (
                   <div className="demo-banner">
-                    <span>You’re exploring a sample week. Sign in to use your 90 meals and share changes.</span>
+                    <span>
+                      <strong>Demo</strong> You’re exploring a sample week. Sign in to use your 90 meals and share changes.
+                    </span>
                     <button onClick={leaveDemo}>
                       Sign in <ArrowRight size={14} />
                     </button>
                   </div>
                 )}
                 {loading && data.meals.length === 0 ? (
-                  <div className="loading">
-                    <LoaderCircle className="spin" />
-                    Bringing your meals to the table…
+                  <div className="skeleton-page" role="status" aria-label="Bringing your meals to the table…">
+                    <span className="skeleton skeleton-title" />
+                    <span className="skeleton skeleton-line" />
+                    <div className="skeleton-list">
+                      {Array.from({ length: 5 }, (_, i) => (
+                        <span className="skeleton skeleton-row" key={i} />
+                      ))}
+                    </div>
                   </div>
                 ) : view === 'plan' ? (
                   <PlanView
@@ -512,27 +519,25 @@ export default function App() {
               </>
             )}
           </main>
-          <footer className="desktop-footer">
-            <span>Made for the way your family eats.</span>
-            <span>One less thing to think about.</span>
-          </footer>
         </div>
 
-        <nav className="bottom-nav">
-          {VIEWS.map(([v, Icon, , label]) => (
-            <button className={view === v ? 'active' : ''} onClick={() => go(v)} key={v}>
-              <Icon size={22} />
-              <span>{label}</span>
-              {v === 'shop' && active && lists.toBuy.length > 0 && <i>{lists.toBuy.length}</i>}
-            </button>
-          ))}
-        </nav>
+        {active && (
+          <nav className="bottom-nav" aria-label="Main">
+            {VIEWS.map(([v, Icon, , label]) => (
+              <button className={view === v ? 'active' : ''} aria-current={view === v ? 'page' : undefined} onClick={() => go(v)} key={v}>
+                <Icon size={22} />
+                <span>{label}</span>
+                {v === 'shop' && active && lists.toBuy.length > 0 && <i>{lists.toBuy.length}</i>}
+              </button>
+            ))}
+          </nav>
+        )}
       </div>
 
       {toast && (
-        <div className="toast" role="status">
-          <Check size={17} />
-          {toast}
+        <div className="toast" role="status" key={toast.id}>
+          <Check size={16} />
+          {toast.message}
         </div>
       )}
 
@@ -563,7 +568,7 @@ export default function App() {
                       {fmt(day, { weekday: 'long' })}
                       <small>{p ? `Replace ${data.meals.find((m) => m.id === p.meal_id)?.name || flexibleName(p)}` : 'Open night'}</small>
                     </span>
-                    <Plus size={18} />
+                    {p ? <ChevronRight size={18} /> : <Plus size={18} />}
                   </button>
                 );
               })}
