@@ -42,12 +42,18 @@ button{
 button:active:not(:disabled){transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 button.primary{background:var(--brand);border-color:#f3cb54;color:var(--ink);font-weight:750;box-shadow:0 1px 0 #ffffff80 inset,0 3px 10px #e3af2538}
-button.primary:hover:not(:disabled){background:#fcd35a}
 button.primary:active:not(:disabled){box-shadow:0 1px 3px #e3af2538}
 button.ghost{background:transparent;border:0}
 button:disabled{opacity:.45;box-shadow:none}
 input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink);padding:12px;min-height:44px}
 .ui-icon{display:block;flex:none;width:20px;height:20px}
+
+/* Hover only where there is a pointer, so taps on phones don't leave colour behind. */
+@media(hover:hover){
+  button.primary:hover:not(:disabled){background:#fcd35a}
+  .sheet>button:not(.primary):not(.ghost):not(.announce-groceries):hover,.announce-actions button:not(.primary):hover{background:#fcfaf6}
+  .clear-cart:hover{background:#ffe9a8}
+}
 
 /* Header */
 header{max-width:900px;margin:auto;padding:calc(7px + env(safe-area-inset-top)) 16px 0}
@@ -55,8 +61,9 @@ header .between{min-height:30px}
 .logo{font-size:25px;font-weight:850;letter-spacing:-1.3px;line-height:1;color:var(--ink)}
 .logo span{color:#e3af25}
 .header-detail{display:flex;align-items:center;gap:10px}
-.subtitle{font-size:10px;color:var(--muted)}
+.subtitle{font-size:11px;color:var(--muted)}
 .gather-accent{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:#b88919;background:var(--soft)}
+#app>.between:first-child{margin-top:10px}
 main{max-width:900px;margin:auto;padding:5px 12px calc(82px + env(safe-area-inset-bottom))}
 
 /* Bottom tabs */
@@ -72,15 +79,13 @@ main{max-width:900px;margin:auto;padding:5px 12px calc(82px + env(safe-area-inse
 .field{margin:12px 0}
 .field label{display:block;margin-bottom:6px;font-size:12px;font-weight:750}
 .sheet>button:not(.primary):not(.ghost):not(.announce-groceries),.sheet .toolbar button:not(.primary),[data-action="store"]:not(.primary),.announce-actions button:not(.primary){background:var(--paper);border:1px solid #ece5da;box-shadow:0 1px 2px #140f1f0a}
-.sheet>button:not(.primary):not(.ghost):not(.announce-groceries):hover,.announce-actions button:not(.primary):hover{background:#fcfaf6}
-.sheet>button[data-pick],.sheet>button[data-hosting],.sheet>button[data-missed],.sheet>button[data-clear-day]{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:8px;padding:0 16px;border-radius:14px;text-align:left}
-.sheet>button[data-pick] span,.sheet>button[data-hosting] span,.sheet>button[data-missed] span,.sheet>button[data-clear-day] span{color:#b3a98f;font-size:20px}
+.sheet>button[data-pick],.sheet>button[data-hosting],.sheet>button[data-missed],.sheet>button[data-clear-day],.day-actions>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;margin-top:8px;padding:0 16px;border-radius:14px;text-align:left}
+.sheet>button[data-pick] span,.sheet>button[data-hosting] span,.sheet>button[data-missed] span,.sheet>button[data-clear-day] span,.day-actions>button span{color:#b3a98f;font-size:20px}
 
 /* Day menu */
 .day-actions{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .day-actions h2{margin:5px 0 18px}
-.day-actions>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;font-weight:650}
-.day-actions>button span{color:#a28c4b}
+.day-actions>button{font-weight:650}
 
 /* Dinner note */
 .meal-note-editor textarea{min-height:100px;font-size:16px;resize:vertical}
@@ -108,7 +113,7 @@ main{max-width:900px;margin:auto;padding:5px 12px calc(82px + env(safe-area-inse
 .planner-heading .eyebrow{letter-spacing:1.3px;font-size:10px}
 .weeknav{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .weeknav strong{font-size:14px}
-.weeknav button{background:var(--paper);box-shadow:0 2px 9px #140f1f08}
+.weeknav button{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;min-height:42px;padding:0;border-radius:15px;background:var(--paper);box-shadow:0 2px 9px #140f1f08}
 .planner-heading .weeknav{flex:none;gap:6px}
 .planner-heading .weeknav button{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:42px;height:42px;min-height:42px;padding:0;border-radius:15px;font-size:20px;line-height:1}
 
@@ -140,8 +145,9 @@ main{max-width:900px;margin:auto;padding:5px 12px calc(82px + env(safe-area-inse
 .meal-select .meal-name small.day-note{color:#725718;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .meal-missed .meal-name strong{text-decoration:line-through;color:#8d8990}
 .meal-note-button{flex:none;min-width:44px;min-height:40px;padding:4px 7px;border:1px solid #e9dfc9;border-radius:11px;background:#fff9e8;color:#715b27;font-size:12px;font-weight:750}
+.meal-note-button:not(.has-note){background:transparent;border-color:#eee3cc;color:#8a7647}
 .meal-note-button.has-note{background:#ffe8a4;border-color:#e5c66e;color:#3c3011}
-.meal-row .reroll{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:43px;height:43px;padding:0;border-radius:13px;background:#fff6de;border-color:#f7edce;color:#413313;line-height:1}
+.meal-row .reroll{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex:none;width:44px;height:44px;padding:0;border-radius:13px;background:#fff6de;border-color:#f7edce;color:#413313;line-height:1}
 .meal-row .row-more{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:28px;min-width:28px;min-height:44px;padding:0;border:0;background:transparent;color:#867d70;font-size:24px;line-height:1}
 .reroll .ui-icon,.row-more .ui-icon{width:19px;height:19px}
 .planner-heading .weeknav .ui-icon,.meal-row .reroll .ui-icon,.meal-row .row-more .ui-icon{flex:0 0 auto;margin:0}
@@ -204,7 +210,6 @@ main{max-width:900px;margin:auto;padding:5px 12px calc(82px + env(safe-area-inse
 .qty{min-width:18px;font-size:13px;font-weight:700;text-align:center}
 .adjust button{min-width:40px;min-height:40px;border-radius:12px;background:var(--paper);box-shadow:0 1px 2px #140f1f0a}
 .clear-cart{min-height:36px;margin-left:8px;padding:0 14px;border:1px solid #f3e2a8;border-radius:20px;background:var(--soft);color:#6b5314;font-size:13px;font-weight:650;box-shadow:none}
-.clear-cart:hover{background:#ffe9a8}
 .usuals{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .usuals button{display:flex;align-items:center;gap:7px;min-height:44px;padding:9px 13px;border:1px solid #f3e2a8;background:var(--soft);color:#493b15;font-size:13px;font-weight:550}
 .usuals button.added{background:#f6f3ef;border-color:#ece5da;color:#807a70}
@@ -228,13 +233,14 @@ main.store{position:fixed;inset:0;z-index:6;max-width:none;margin:0;padding:0;ov
 .store-list h3{margin:20px 4px 10px;font-size:14px}
 .store-item{display:flex;align-items:center;gap:16px;width:100%;min-height:88px;margin-bottom:10px;padding:18px;border-radius:18px;text-align:left;touch-action:manipulation}
 .store-item.collected{background:var(--soft)}
-.store-check{display:grid;place-items:center;flex:none;width:36px;height:36px;border:2px solid var(--brand);border-radius:11px;font-size:26px;font-weight:800}
+.store-check{display:grid;place-items:center;flex:none;width:36px;height:36px;border:2px solid #ebc14a;border-radius:11px;font-size:26px;font-weight:800}
 .store-item.collected .store-check{background:var(--brand);color:var(--ink)}
 .store-name{flex:1;min-width:0}
 .store-name strong{display:block;font-size:21px;overflow-wrap:anywhere}
 .store-name small{display:block;margin-top:5px;font-size:12px}
 .store-item.collected .store-name strong{text-decoration:line-through;color:var(--muted)}
 .store-qty{font-size:18px;font-weight:750}
+.store-list>.muted{padding:40px 16px;text-align:center}
 .store-complete{padding:16px;border-radius:14px;background:var(--soft);font-weight:700}
 
 /* Meal book */
@@ -242,7 +248,7 @@ main.store{position:fixed;inset:0;z-index:6;max-width:none;margin:0;padding:0;ov
 .meal-card strong{font-size:16px}
 .meal-card p{margin:8px 0;font-size:12px;color:var(--muted)}
 </style></head><body><header><div class="between"><div class="logo">gather<span>.</span></div><div class="header-detail"><span class="subtitle" id="sync">Connecting…</span><span class="gather-accent" aria-hidden="true"><svg viewBox="0 0 36 36" width="28" height="28" fill="none"><circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="1.2" opacity=".45"/><path d="M13 24c0-8 4-14 11-15-1 7-5 11-11 11M13 24l8-12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></header><main id="app"></main><nav class="tabs" id="tabs"></nav><div id="overlay"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
-const BUILD='gather-1.3.7',CODE='public-meals',db=supabase.createClient('https://svaozzitkajgqzacldur.supabase.co',"sb_publishable_scbeO9M_PR8Zvkh-1nbheA_lZLwl31b",{db:{schema:'public'}}),D=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],C=['Produce','Meat','Seafood','Dairy','Bakery','Frozen','Pantry','Household','Other'];
+const BUILD='gather-1.3.8',CODE='public-meals',db=supabase.createClient('https://svaozzitkajgqzacldur.supabase.co',"sb_publishable_scbeO9M_PR8Zvkh-1nbheA_lZLwl31b",{db:{schema:'public'}}),D=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],C=['Produce','Meat','Seafood','Dairy','Bakery','Frozen','Pantry','Household','Other'];
 const $=s=>document.querySelector(s),norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' '),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)},week=()=>{let d=new Date();d.setDate(d.getDate()-(d.getDay()+1)%7);return d.toISOString().slice(0,10)},date=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 let lastRemote='',baseline={},saving=false,pendingSync=false,refreshing=false,saveQueue=Promise.resolve();
 const LOCAL_SHOP='gather:pending-shop:v1',OFFLINE_CACHE='gather:cached-data:v1';
@@ -420,7 +426,7 @@ function noteEditor(n){let day=current()[n]||{},m=S.meals.find(x=>x.id===day.mea
 async function saveDayNote(n,value){S.data.plans ||= {};S.data.plans[S.week] ||= {};let day=S.data.plans[S.week][n]||{};let note=String(value||'').trim().slice(0,180);if(note)day.note=note;else delete day.note;S.data.plans[S.week][n]=day;await save();$('#overlay').innerHTML='';render()}
 function dayMenu(n){let day=current()[n]||{},m=S.meals.find(x=>x.id===day.meal);$('#overlay').innerHTML='<div class="overlay"><div class="sheet day-actions"><div class="between"><div><small class="eyebrow">'+D[n]+' '+date(shift(S.week,n))+'</small><h2>'+esc(m?.name||'No meal chosen')+'</h2></div><button data-action="close" aria-label="Close">✕</button></div>'+(m?'<button data-note-day="'+n+'">'+(day.note?'Edit dinner note':'Add dinner note')+' <span>✎</span></button>':'')+'<button data-pick="'+n+'">Choose a different meal <span>›</span></button><button data-swap-start="'+n+'">Swap with another day <span>↔</span></button><button data-hosting="'+n+'">'+(day.hosting?'Stop hosting':'Hosting a group')+' <span>›</span></button>'+(m?'<button data-missed="'+n+'">'+(day.notMade?'Undo not made':'Didn’t make this meal')+' <span>›</span></button>':'')+'<button data-clear-day="'+n+'">Clear this day <span>›</span></button></div></div>'}
 function renderStore(){let rows=shopping(),left=rows.filter(x=>!x.checked).length;return '<div class="store-header"><div><strong>Shopping</strong><small>'+left+' left · '+date(S.shop)+' – '+date(shift(S.shop,6))+(shoppingDirty?' · Saved on device':'')+'</small></div>'+(shoppingDirty?'<button data-action="syncShop" class="clear-cart">'+(navigator.onLine?'Sync list':'Offline')+'</button>':'')+'<button class="primary" data-action="store" aria-label="Exit store mode">Done ✕</button></div><div class="store-list">'+(!rows.length?'<p class="muted">Your shopping list is empty.</p>':!left?'<p class="store-complete">✓ Everything is in your cart!</p>':'')+C.map(cat=>{let items=rows.filter(x=>x.category===cat);return items.length?'<h3>'+cat+'</h3>'+items.map(x=>'<button class="store-item '+(x.checked?'collected':'')+'" data-check="'+esc(x.key)+'" aria-pressed="'+x.checked+'" aria-label="'+esc((x.checked?'Uncheck ':'Check off ')+x.name)+'"><span class="store-check" aria-hidden="true">'+(x.checked?'✓':'')+'</span><span class="store-name"><strong>'+esc(x.name)+'</strong><small>'+esc(x.sources.join(' · ')||'Added by you')+'</small></span><span class="store-qty">×'+x.qty+'</span></button>').join(''):''}).join('')+'</div>'}
-function renderShop(){if(S.store)return renderStore();let rows=shopping(),section=(arr)=>C.map(cat=>{let items=arr.filter(x=>x.category===cat);return items.length?'<h3>'+cat+'</h3><div class="panel">'+items.map(x=>'<div class="shop-row '+(x.checked?'done':'')+'" data-check="'+esc(x.key)+'"><button class="check ghost" data-check="'+esc(x.key)+'">'+(x.checked?'☑':'□')+'</button><div class="grow"><strong>'+esc(x.name)+'</strong><small>'+esc(x.sources.join(' · ')||'Added by you')+'</small></div><div class="adjust flex"><button data-qty="-1" data-name="'+esc(x.key)+'">−</button></div><span class="qty">'+x.qty+'</span><div class="adjust"><button data-qty="1" data-name="'+esc(x.key)+'">+</button>'+(x.manual?'<button data-remove="'+esc(x.key)+'">×</button>':'')+'</div></div>').join('')+'</div>':''}).join('');return '<div class="between"><div><div class="eyebrow">Everything in one place</div><h1>Shopping list</h1></div><button data-action="store" class="'+(S.store?'primary':'')+'">'+(S.store?'Done shopping':'Store mode')+'</button></div><div class="weeknav"><button data-action="shopPrev">‹</button><strong>'+date(S.shop)+' – '+date(shift(S.shop,6))+'</strong><button data-action="shopNext">›</button></div>'+(!S.store?renderUsuals():'')+'<div class="between"><h2>To pick up</h2><span class="flex">'+(shoppingDirty?'<button data-action="syncShop" class="clear-cart">'+(navigator.onLine?'Sync list':'Saved offline')+'</button>':'')+'<span class="tag">'+rows.filter(x=>!x.checked).length+' items</span>'+(rows.length?'<button class="clear-cart" data-action="clearAll" aria-label="Clear the whole shopping list">Clear all</button>':'')+'</span></div>'+section(rows.filter(x=>!x.checked))+(rows.some(x=>x.checked)?'<div class="between"><h2>In your cart</h2>'+'</div>'+section(rows.filter(x=>x.checked)):'')+(!rows.length?'<div class="panel muted">Tap List on the meal planner to build groceries for that week. You can also add items manually.</div>':'')}
+function renderShop(){if(S.store)return renderStore();let rows=shopping(),section=(arr)=>C.map(cat=>{let items=arr.filter(x=>x.category===cat);return items.length?'<h3>'+cat+'</h3><div class="panel">'+items.map(x=>'<div class="shop-row '+(x.checked?'done':'')+'" data-check="'+esc(x.key)+'"><button class="check ghost" data-check="'+esc(x.key)+'">'+(x.checked?'☑':'□')+'</button><div class="grow"><strong>'+esc(x.name)+'</strong><small>'+esc(x.sources.join(' · ')||'Added by you')+'</small></div><div class="adjust flex"><button data-qty="-1" data-name="'+esc(x.key)+'">−</button></div><span class="qty">'+x.qty+'</span><div class="adjust"><button data-qty="1" data-name="'+esc(x.key)+'">+</button>'+(x.manual?'<button data-remove="'+esc(x.key)+'">×</button>':'')+'</div></div>').join('')+'</div>':''}).join('');return '<div class="between"><div><div class="eyebrow">Everything in one place</div><h1>Shopping list</h1></div><button data-action="store" class="'+(S.store?'primary':'')+'">'+(S.store?'Done shopping':'Store mode')+'</button></div><div class="weeknav"><button data-action="shopPrev" aria-label="Previous week">'+icon('prev')+'</button><strong>'+date(S.shop)+' – '+date(shift(S.shop,6))+'</strong><button data-action="shopNext" aria-label="Next week">'+icon('next')+'</button></div>'+(!S.store?renderUsuals():'')+'<div class="between"><h2>To pick up</h2><span class="flex">'+(shoppingDirty?'<button data-action="syncShop" class="clear-cart">'+(navigator.onLine?'Sync list':'Saved offline')+'</button>':'')+'<span class="tag">'+rows.filter(x=>!x.checked).length+' items</span>'+(rows.length?'<button class="clear-cart" data-action="clearAll" aria-label="Clear the whole shopping list">Clear all</button>':'')+'</span></div>'+section(rows.filter(x=>!x.checked))+(rows.some(x=>x.checked)?'<div class="between"><h2>In your cart</h2>'+'</div>'+section(rows.filter(x=>x.checked)):'')+(!rows.length?'<div class="panel muted">Tap List on the meal planner to build groceries for that week. You can also add items manually.</div>':'')}
 function renderMeals(){let list=S.meals.filter(m=>norm(m.name).includes(norm(S.search))).sort((a,b)=>a.name.localeCompare(b.name));return '<div class="between"><div><div class="eyebrow">Your family’s collection</div><h1>Meal book</h1><small>'+S.meals.length+' saved meals</small></div><button class="primary" data-action="new">+ Add meal</button></div><div class="toolbar"><input id="search" placeholder="Find a family favorite…" value="'+esc(S.search)+'"></div><div class="grid">'+list.map(m=>'<div class="meal-card"><div class="between"><strong>'+esc(m.name)+'</strong><button data-edit="'+m.id+'">Edit</button></div><p>'+esc(m.group_size||'Family')+' · '+(m.rating||'–')+' ★ '+(m.prior?' · ♥ Favorite':'')+'</p><small>Buy: '+esc(purchases(m.id).map(x=>x.name).join(', ')||'Nothing needed')+'</small></div>').join('')+'</div>'}
 function pick(n){let p=current()[n],options=eligibleMeals(n).slice().sort((a,b)=>a.name.localeCompare(b.name));$('#overlay').innerHTML='<div class="overlay"><div class="sheet"><div class="between"><h2>Choose '+D[n]+(p?.hosting?' group dinner':' dinner')+'</h2><button data-action="close">✕</button></div><input id="pickSearch" placeholder="Search your meals…"><div id="pickList" style="margin-top:12px">'+options.map(m=>'<button style="width:100%;text-align:left;margin:3px 0" data-select="'+m.id+'" data-day="'+n+'">'+esc(m.name)+'</button>').join('')+'</div><button data-select="" data-day="'+n+'">Clear this day</button></div></div>'}
 function edit(id){S.edit=id;let m=S.meals.find(x=>x.id===id)||{};$('#overlay').innerHTML='<div class="overlay"><div class="sheet"><div class="between"><h2>'+ (id?'Edit meal':'Add a meal')+'</h2><button data-action="close">✕</button></div><div class="field"><label>Meal name</label><input id="mealName" value="'+esc(m.name||'')+'"></div><div class="field"><label>Rating</label><select id="rating">'+[1,2,3,4,5].map(x=>'<option '+(x===(m.rating||3)?'selected':'')+'>'+x+'</option>').join('')+'</select></div><div class="field"><label>Category</label><input id="category" value="'+esc(m.category||'Dinner')+'"></div><div class="field"><label>Serves</label><select id="group">'+['Family','Company','Large Group'].map(x=>'<option '+(x===m.group_size?'selected':'')+'>'+x+'</option>').join('')+'</select></div><label><input id="favorite" type="checkbox" style="width:auto;min-height:auto" '+(m.prior?'checked':'')+'> Family favorite</label><div class="field"><label>What to buy (one item per line)</label><textarea id="buy" rows="7">'+esc(id?purchases(id).map(x=>x.name).join('\n'):'')+'</textarea><small>Leave pantry staples out unless you need to buy them.</small></div><div class="toolbar"><button class="primary" data-action="saveMeal">Save meal</button>'+(id?'<button data-action="deleteMeal">Remove</button>':'')+'</div></div></div>'}
