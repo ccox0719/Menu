@@ -248,20 +248,25 @@ main.store{position:fixed;inset:0;z-index:6;max-width:none;margin:0;padding:0;ov
 .meal-card strong{font-size:16px}
 .meal-card p{margin:8px 0;font-size:12px;color:var(--muted)}
 </style></head><body><header><div class="between"><div class="logo">gather<span>.</span></div><div class="header-detail"><span class="subtitle" id="sync">Connecting…</span><span class="gather-accent" aria-hidden="true"><svg viewBox="0 0 36 36" width="28" height="28" fill="none"><circle cx="18" cy="18" r="12" stroke="currentColor" stroke-width="1.2" opacity=".45"/><path d="M13 24c0-8 4-14 11-15-1 7-5 11-11 11M13 24l8-12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div></div></header><main id="app"></main><nav class="tabs" id="tabs"></nav><div id="overlay"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script><script>
-const BUILD='gather-1.3.8',CODE='public-meals',db=supabase.createClient('https://svaozzitkajgqzacldur.supabase.co',"sb_publishable_scbeO9M_PR8Zvkh-1nbheA_lZLwl31b",{db:{schema:'public'}}),D=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],C=['Produce','Meat','Seafood','Dairy','Bakery','Frozen','Pantry','Household','Other'];
+const BUILD='gather-1.3.9',CODE='public-meals',db=supabase.createClient('https://svaozzitkajgqzacldur.supabase.co',"sb_publishable_scbeO9M_PR8Zvkh-1nbheA_lZLwl31b",{db:{schema:'public'}}),D=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'],C=['Produce','Meat','Seafood','Dairy','Bakery','Frozen','Pantry','Household','Other'];
 const $=s=>document.querySelector(s),norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' '),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),shift=(s,n)=>{let d=new Date(s+'T12:00:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)},week=()=>{let d=new Date();d.setDate(d.getDate()-(d.getDay()+1)%7);return d.toISOString().slice(0,10)},date=s=>new Date(s+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'});
 let lastRemote='',baseline={},saving=false,pendingSync=false,refreshing=false,saveQueue=Promise.resolve();
 const LOCAL_SHOP='gather:pending-shop:v1',OFFLINE_CACHE='gather:cached-data:v1';
-let shoppingDirty=false,shopRevision=0;
-function rememberShopping(){shoppingDirty=true;shopRevision++;try{localStorage.setItem(LOCAL_SHOP,JSON.stringify({revision:shopRevision,checked:S.data.checked,quantities:S.data.quantities,cleared:S.data.cleared,manual:S.data.manual,generatedLists:S.data.generatedLists,usuals:S.data.usuals,hiddenUsuals:S.data.hiddenUsuals}))}catch(e){console.warn(e)}$('#sync').textContent='● Saved on device'}
-function restoreShopping(){try{let p=JSON.parse(localStorage.getItem(LOCAL_SHOP)||'null');if(!p)return;for(let k of ['checked','quantities','cleared','manual','generatedLists','usuals','hiddenUsuals'])if(Object.prototype.hasOwnProperty.call(p,k))S.data[k]=p[k];shoppingDirty=true;shopRevision=p.revision||0}catch(e){console.warn(e)}}
-function cacheData(){try{localStorage.setItem(OFFLINE_CACHE,JSON.stringify({data:S.data,meals:S.meals,ingredients:S.ingredients,links:S.links}))}catch(e){console.warn(e)}}
-function flushShopping(){if(!shoppingDirty||!navigator.onLine||S.tab==='shop'||S.store||!S.ready)return;save().catch(()=>{})}
+let shoppingDirty=false,shopRevision=0,shopTimer,renderPending=false,catalogRefreshing=false,lastCatalogRefresh=0,syncEpoch=0,catalogEpoch=0;
+const SHOP_KEYS=['checked','quantities','cleared','manual','generatedLists','usuals','hiddenUsuals'];
+const shopFields=data=>Object.fromEntries(SHOP_KEYS.filter(k=>Object.prototype.hasOwnProperty.call(data,k)).map(k=>[k,data[k]]));
+function storePendingShopping(){try{localStorage.setItem(LOCAL_SHOP,JSON.stringify({revision:shopRevision,base:shopFields(baseline),...shopFields(S.data)}))}catch(e){console.warn(e)}}
+function rememberShopping(){shoppingDirty=true;shopRevision++;storePendingShopping();$('#sync').textContent='● Saved on device';clearTimeout(shopTimer);shopTimer=setTimeout(flushShopping,600)}
+function restoreShopping(){try{let p=JSON.parse(localStorage.getItem(LOCAL_SHOP)||'null');if(!p)return;let cached=JSON.parse(localStorage.getItem(OFFLINE_CACHE)||'null');let base=p.base||shopFields(cached?.baseline||cached?.data||baseline);let local={...base,...shopFields(p)};S.data={...S.data,...mergeChanges(base,local,shopFields(S.data))};shoppingDirty=true;shopRevision=p.revision||0;storePendingShopping()}catch(e){console.warn(e)}}
+function cacheData(){try{localStorage.setItem(OFFLINE_CACHE,JSON.stringify({data:S.data,baseline,meals:S.meals,ingredients:S.ingredients,links:S.links}))}catch(e){console.warn(e)}}
+function flushShopping(){if(!shoppingDirty||!navigator.onLine||!S.ready||saving)return;save().catch(()=>{})}
+function renderSynced(){if($('#overlay').innerHTML||document.activeElement?.matches('input,textarea,select')){renderPending=true;return}renderPending=false;render()}
+function syncNow(){if(!navigator.onLine||document.visibilityState==='hidden')return;if(!S.ready){load();return}if(shoppingDirty)flushShopping();else if(saving)pendingSync=true;else refreshShared();refreshCatalog()}
 let S={tab:'plan',week:week(),shop:week(),meals:[],ingredients:[],links:[],data:{},ready:false,search:'',edit:null,store:false};
 const current=()=>S.data.plans?.[S.week]||{},purchases=id=>S.links.filter(l=>l.meal_id===id).map(l=>S.ingredients.find(i=>i.id===l.ingredient_id)).filter(Boolean);
 const STAPLES=new Set(['salt','pepper','black pepper','oil','cooking oil','olive oil','flour','sugar','basic spices','spices','baking powder','baking soda','cornstarch','water','garlic powder','onion powder','cumin','paprika','cinnamon','chili powder']);
 function groceryCategory(value){let key=norm(value),aliases={'dairy & eggs':'Dairy','meat & seafood':'Meat','household items':'Household'};return aliases[key]||C.find(c=>norm(c)===key)||'Other'}
-function openTab(tab){$('#overlay').innerHTML='';if(tab==='plan'&&S.tab==='shop')S.week=S.shop;S.tab=tab;S.store=false;render();if(tab!=='shop')flushShopping()}
+function openTab(tab){$('#overlay').innerHTML='';if(tab==='plan'&&S.tab==='shop')S.week=S.shop;S.tab=tab;S.store=false;render();syncNow()}
 const DEFAULT_USUALS=[['Milk','Dairy'],['Eggs','Dairy'],['Cucumbers','Produce'],['Carrots','Produce'],['Fruit','Produce'],['Bread','Bakery'],['Yogurt','Dairy'],['Cereal','Pantry'],['Paper towels','Household']].map(([name,category])=>({name,category}));
 function usuals(){let map=new Map(),hidden=new Set((S.data.hiddenUsuals||[]).map(norm));for(let x of [...DEFAULT_USUALS,...(S.data.usuals||[])]){let k=norm(x.name);if(k&&!hidden.has(k))map.set(k,{name:x.name,category:groceryCategory(x.category)})}return [...map.values()]}
 function rememberUsual(name,category){let key=norm(name);S.data.usuals ||= [];if(!S.data.usuals.some(x=>norm(x.name)===key))S.data.usuals.push({name,category});S.data.hiddenUsuals=(S.data.hiddenUsuals||[]).filter(x=>norm(x)!==key)}
@@ -303,47 +308,88 @@ function generateShoppingForActiveWeek(){
  S.shop=target;
  rememberShopping();openTab('shop');
 }
-async function load(){try{const r=await Promise.all([db.from('meal_app_households').select('data').eq('code',CODE).single(),db.from('meal_app_meals').select('*').eq('household_code',CODE).eq('is_active',true),db.from('meal_app_ingredients').select('*').eq('is_active',true),db.from('meal_app_meal_ingredients').select('*')]);for(let q of r)if(q.error)throw q.error;S.data=r[0].data.data||{};baseline=structuredClone(S.data);lastRemote=JSON.stringify(S.data);S.meals=r[1].data;S.ingredients=r[2].data;S.links=r[3].data;restoreShopping();S.ready=true;$('#sync').textContent=shoppingDirty?'● Saved on device':'● Synced';cacheData();render();await carryMissedTo(S.week);announceTonight()}catch(e){try{let cached=JSON.parse(localStorage.getItem(OFFLINE_CACHE)||'null');if(!cached?.data||!cached?.meals)throw e;S.data=cached.data;baseline=structuredClone(S.data);lastRemote=JSON.stringify(S.data);S.meals=cached.meals;S.ingredients=cached.ingredients||[];S.links=cached.links||[];restoreShopping();S.ready=true;$('#sync').textContent='● Offline';render()}catch(err){$('#sync').textContent='Offline';$('#app').innerHTML='<div class="panel error">'+esc(e.message)+'</div>'}console.warn('Offline fallback',e)}}
-function mergeChanges(base,local,remote){
- if(JSON.stringify(base)===JSON.stringify(local))return remote;
- if(!local||typeof local!=='object'||Array.isArray(local)||!base||typeof base!=='object'||Array.isArray(base))return structuredClone(local);
- const out=remote&&typeof remote==='object'&&!Array.isArray(remote)?structuredClone(remote):{};
- for(const key of new Set([...Object.keys(base),...Object.keys(local)])){
+let loading=false;
+async function load(){if(loading)return;loading=true;catalogEpoch++;syncEpoch++;try{const r=await Promise.all([db.from('meal_app_households').select('data').eq('code',CODE).single(),db.from('meal_app_meals').select('*').eq('household_code',CODE).eq('is_active',true),db.from('meal_app_ingredients').select('*').eq('is_active',true),db.from('meal_app_meal_ingredients').select('*')]);for(let q of r)if(q.error)throw q.error;S.data=r[0].data.data||{};baseline=structuredClone(S.data);lastRemote=JSON.stringify(S.data);S.meals=r[1].data;S.ingredients=r[2].data;S.links=r[3].data;restoreShopping();S.ready=true;$('#sync').textContent=shoppingDirty?'● Saved on device':'● Synced';lastCatalogRefresh=Date.now();cacheData();render();await carryMissedTo(S.week);announceTonight();flushShopping()}catch(e){try{let cached=JSON.parse(localStorage.getItem(OFFLINE_CACHE)||'null');if(!cached?.data||!cached?.meals)throw e;S.data=cached.data;baseline=structuredClone(cached.baseline||S.data);lastRemote=JSON.stringify(baseline);S.meals=cached.meals;S.ingredients=cached.ingredients||[];S.links=cached.links||[];restoreShopping();S.ready=true;$('#sync').textContent='● Offline';render()}catch(err){$('#sync').textContent='Offline';$('#app').innerHTML='<div class="panel error">'+esc(e.message)+'</div>'}console.warn('Offline fallback',e)}finally{loading=false}}
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
+function mergeChanges(base,local,remote,path=[]){
+ if(same(base,local))return structuredClone(remote);
+ // Grocery arrays represent named items, not a single replaceable value.
+ if(Array.isArray(local)&&['manual','usuals','cleared','hiddenUsuals'].includes(path[0])){
+  const key=x=>norm(typeof x==='string'?x:x?.name);
+  const map=a=>new Map((Array.isArray(a)?a:[]).map(x=>[key(x),x]));
+  const before=map(base),after=map(local),out=map(remote);
+  for(const k of before.keys())if(!after.has(k))out.delete(k);
+  for(const [k,v] of after)if(!same(before.get(k),v))out.set(k,v);
+  return [...out.values()];
+ }
+ if(!plain(local)||(!plain(base)&&base!==undefined))return structuredClone(local);
+ const before=base||{},out=plain(remote)?structuredClone(remote):{};
+ for(const key of new Set([...Object.keys(before),...Object.keys(local)])){
   if(!(key in local)){delete out[key];continue}
-  if(JSON.stringify(base[key])!==JSON.stringify(local[key]))out[key]=mergeChanges(base[key],local[key],out[key]);
+  if(!same(before[key],local[key]))out[key]=mergeChanges(before[key],local[key],out[key],[...path,key]);
  }
  return out;
 }
 async function refreshShared(){
- if(!S.ready||saving||refreshing||document.visibilityState==='hidden'||S.tab==='shop'||S.store||!navigator.onLine)return;
- refreshing=true;
+ if(!S.ready||saving||refreshing||document.visibilityState==='hidden'||!navigator.onLine)return;
+ refreshing=true;const epoch=syncEpoch;
  try{
   const q=await db.from('meal_app_households').select('data').eq('code',CODE).single();
   if(q.error)throw q.error;
+  if(saving||epoch!==syncEpoch){if(saving)pendingSync=true;return}
   const incoming=q.data.data||{},signature=JSON.stringify(incoming);
   if(signature!==lastRemote){
    S.data=mergeChanges(baseline,S.data,incoming);
-   baseline=structuredClone(incoming);lastRemote=signature;cacheData();
-   render();$('#sync').textContent='● Synced';
+   baseline=structuredClone(incoming);lastRemote=signature;
+   if(shoppingDirty)storePendingShopping();
+   cacheData();renderSynced();
   }
- }catch(e){console.warn('Shared refresh unavailable',e);$('#sync').textContent='Sync retrying'}
+  $('#sync').textContent=shoppingDirty?'● Saved on device':'● Synced';
+ }catch(e){console.warn('Shared refresh unavailable',e);$('#sync').textContent=shoppingDirty?'● Saved offline':'Sync retrying'}
  finally{refreshing=false}
 }
-async function persistShared(){
- const revisionAtStart=shopRevision;
- saving=true;$('#sync').textContent='Syncing…';
+async function refreshCatalog(){
+ if(catalogRefreshing||!S.ready||document.visibilityState==='hidden'||!navigator.onLine||$('#overlay').innerHTML||Date.now()-lastCatalogRefresh<60000)return;
+ catalogRefreshing=true;const epoch=catalogEpoch;
  try{
-  const latest=await db.from('meal_app_households').select('data').eq('code',CODE).single();
-  if(latest.error)throw latest.error;
-  const remote=latest.data.data||{};
-  const merged=mergeChanges(baseline,S.data,remote);
-  const q=await db.from('meal_app_households').update({data:merged,updated:new Date().toISOString()}).eq('code',CODE).select('data').single();
-  if(q.error)throw q.error;
-  S.data=mergeChanges(merged,S.data,q.data.data||merged);
-  baseline=structuredClone(q.data.data||merged);lastRemote=JSON.stringify(baseline);if(shoppingDirty&&shopRevision===revisionAtStart){shoppingDirty=false;try{localStorage.removeItem(LOCAL_SHOP)}catch(e){}}cacheData();
-  $('#sync').textContent=shoppingDirty?'● Saved on device':'● Synced';
+  const r=await Promise.all([db.from('meal_app_meals').select('*').eq('household_code',CODE).eq('is_active',true),db.from('meal_app_ingredients').select('*').eq('is_active',true),db.from('meal_app_meal_ingredients').select('*')]);
+  for(const q of r)if(q.error)throw q.error;
+  if($('#overlay').innerHTML||epoch!==catalogEpoch)return;
+  const changed=!same([S.meals,S.ingredients,S.links],r.map(q=>q.data));
+  [S.meals,S.ingredients,S.links]=r.map(q=>q.data);lastCatalogRefresh=Date.now();
+  if(changed){cacheData();renderSynced()}
+ }catch(e){console.warn('Meal book refresh unavailable',e)}
+ finally{catalogRefreshing=false}
+}
+async function persistShared(){
+ saving=true;syncEpoch++;$('#sync').textContent='Syncing…';
+ try{
+  for(let attempt=0;attempt<4;attempt++){
+   const latest=await db.from('meal_app_households').select('data,updated').eq('code',CODE).single();
+   if(latest.error)throw latest.error;
+   const snapshot=structuredClone(S.data),revisionAtStart=shopRevision;
+   const remote=latest.data.data||{},merged=mergeChanges(baseline,snapshot,remote);
+   let saved=remote;
+   if(!same(merged,remote)){
+    // Conditional update prevents a second phone's intervening write from being lost.
+    const updated=new Date(Math.max(Date.now(),Date.parse(latest.data.updated)+1)).toISOString();
+    const q=await db.from('meal_app_households').update({data:merged,updated}).eq('code',CODE).eq('updated',latest.data.updated).select('data').maybeSingle();
+    if(q.error)throw q.error;
+    if(!q.data)continue;
+    saved=q.data.data||merged;
+   }
+   S.data=mergeChanges(snapshot,S.data,saved);
+   baseline=structuredClone(saved);lastRemote=JSON.stringify(baseline);
+   if(shoppingDirty&&shopRevision===revisionAtStart){shoppingDirty=false;try{localStorage.removeItem(LOCAL_SHOP)}catch(e){}}
+   else if(shoppingDirty)storePendingShopping();
+   cacheData();$('#sync').textContent=shoppingDirty?'● Saved on device':'● Synced';
+   if(S.tab==='shop'||!same(snapshot,S.data))renderSynced();
+   return;
+  }
+  throw new Error('Another device updated the list; retrying shortly.');
  }catch(e){$('#sync').textContent=shoppingDirty?'● Saved offline':'Save failed';if(!shoppingDirty)alert('Your changes could not sync. Please check your connection and try again.');throw e}
- finally{saving=false;if(pendingSync){pendingSync=false;refreshShared()}}
+ finally{saving=false;if(pendingSync){pendingSync=false;refreshShared()}if(shoppingDirty&&navigator.onLine){clearTimeout(shopTimer);shopTimer=setTimeout(flushShopping,5000)}}
 }
 async function save(){saveQueue=saveQueue.catch(()=>{}).then(persistShared);return saveQueue}
 
@@ -436,11 +482,12 @@ document.addEventListener('click',async e=>{let b=e.target.closest('button,[data
 document.addEventListener('submit',async e=>{if(e.target.id==='mealNoteForm'){e.preventDefault();await saveDayNote(+e.target.dataset.day,$('#dayNote').value)}else if(e.target.id==='manualForm'){e.preventDefault();let name=$('#quick').value.trim();await addManual(name,categoryFor(name))}else if(e.target.id==='usualForm'){e.preventDefault();let name=$('#usualName').value.trim();if(!name)return;rememberUsual(name,groceryCategory(categoryFor(name)));rememberShopping();render();manageUsuals()}});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-action="clearAll"]'))return;let rows=shopping();if(!rows.length)return;if(!confirm('Clear all '+rows.length+(rows.length===1?' item':' items')+' from this shopping list?'))return;S.data.cleared ||= {};S.data.cleared[S.shop]=[...new Set([...(S.data.cleared[S.shop]||[]),...rows.filter(x=>x.sources.length).map(x=>x.key)])];S.data.manual ||= {};S.data.manual[S.shop]=[];S.data.checked ||= {};S.data.checked[S.shop]={};rememberShopping();render()});
 load();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refreshShared();if(S.ready&&S.week===shift(week(),-7))navigateWeek(week())}});
-window.addEventListener('focus',()=>{refreshShared();if(S.ready&&S.week!==week()&&S.week===shift(week(),-7))navigateWeek(week())});
-window.addEventListener('online',()=>{if(S.tab!=='shop'&&!S.store){if(shoppingDirty)flushShopping();else refreshShared()}});
-// Realtime and focus events deliver changes immediately; this is only a fallback.
-setInterval(()=>{if(S.tab==='shop'||S.store)return;if(shoppingDirty)flushShopping();else if(saving)pendingSync=true;else refreshShared()},300000);
-db.channel('gather-household-sync').on('postgres_changes',{event:'UPDATE',schema:'public',table:'meal_app_households',filter:'code=eq.'+CODE},()=>{if(S.tab==='shop'||S.store)return;if(saving)pendingSync=true;else refreshShared()}).subscribe();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){syncNow();if(S.ready&&S.week===shift(week(),-7))navigateWeek(week())}else if(shoppingDirty)flushShopping()});
+window.addEventListener('focus',()=>{syncNow();if(S.ready&&S.week!==week()&&S.week===shift(week(),-7))navigateWeek(week())});
+window.addEventListener('online',syncNow);
+document.addEventListener('focusout',()=>{if(renderPending)setTimeout(()=>{if(renderPending)renderSynced()},200)});
+document.addEventListener('click',()=>{if(renderPending)setTimeout(()=>{if(renderPending)renderSynced()},200)});
+ // Foreground polling works even when Realtime is not enabled for the table.
+setInterval(syncNow,15000);
+db.channel('gather-household-sync').on('postgres_changes',{event:'UPDATE',schema:'public',table:'meal_app_households',filter:'code=eq.'+CODE},syncNow).subscribe();
 </script></body></html>
-
